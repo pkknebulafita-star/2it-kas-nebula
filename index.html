@@ -456,9 +456,8 @@ function weekPicker(){const c=curW(),mx=Math.max(c+4,S.w);
 <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px">${[...Array(mx)].map((_,i)=>{const w=i+1,st=stW(w);return `<button class="sq ${st}" style="width:100%;height:44px;${w===S.w?'outline:3px solid var(--acc);':''}" onclick="pickW(${w})" aria-label="Minggu ${w}, ${wd(w)}">${w}</button>`}).join('')}</div>
 <div class="mute" style="margin-top:8px">Hijau: semua lunas. Bergaris oranye: sebagian. Kuning: belum ada yang bayar. Abu-abu: libur atau tanpa iuran.</div></div>`}
 function pickW(w){S.w=w;S.pick=false;render()}
-function namaV(){if(!S.ang.length)return '<div class="mute">Belum ada anggota.</div>';
- return `<input type="text" placeholder="Cari nama" aria-label="Cari nama anggota" oninput="cari(this.value)">`+S.ang.map(a=>{const t=tung(a);return `<button class="tg nm" data-n="${E(a.nama.toLowerCase())}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;min-height:48px" onclick="openOrg(${a.id})"><span><b>${E(a.nama)}</b><div class="mute">${!a.aktif?'Nonaktif':t.m?'Tunggakan '+rp(t.s):'Tidak ada tunggakan'}</div></span><span aria-hidden="true">›</span></button>`}).join('')}
-function cari(q){q=q.trim().toLowerCase();document.querySelectorAll('button.nm').forEach(b=>{b.style.display=b.dataset.n.includes(q)?'':'none'})}
+const pilihV=()=>`<label class="lbl" for="pa" style="margin-top:0">Nama anggota</label><div class="row"><select id="pa">${S.ang.map(a=>`<option value="${a.id}" ${a.id===S.ind?'selected':''}>${E(a.nama)}${a.aktif?'':' (nonaktif)'}</option>`).join('')}</select><button class="btn" style="white-space:nowrap" onclick="openOrg(+$('#pa').value)">Lihat rekap</button></div>`;
+function namaV(){return S.ang.length?pilihV():'<div class="mute">Belum ada anggota.</div>'}
 function openOrg(id){S.ind=id;S.orgF='belum';S.tab='org';S.msg='';S.top=true;render()}
 function orgV(){const a=S.ang.find(x=>x.id===S.ind),back='<button class="btn sec" onclick="go(\'rek\')" style="margin-bottom:10px">‹ Kembali ke Rekap</button>';
  if(!a)return back+'<div class="card mute">Anggota tidak ditemukan.</div>';
@@ -469,7 +468,7 @@ function orgV(){const a=S.ang.find(x=>x.id===S.ind),back='<button class="btn sec
    if(n)cl=k===n?'ok':k?'part':'miss'}
   cells.push(`<span class="sq ${cl}" title="Minggu ${w}">${w}</span>`)}
  const jml=r=>r.reduce((s,y)=>s+y.n,0),f=S.orgF==='sudah'?sudah:belum;
- return back+`<div class="card"><div class="big" style="font-size:22px">${E(a.nama)}</div><div class="mute">Mulai iuran minggu ${a.mulai_minggu}${a.aktif?'':', nonaktif'}. Dihitung sampai minggu ${c}.</div>
+ return back+`<div class="card">${pilihV()}</div><div class="card"><div class="big" style="font-size:22px">${E(a.nama)}</div><div class="mute">Mulai iuran minggu ${a.mulai_minggu}${a.aktif?'':', nonaktif'}. Dihitung sampai minggu ${c}.</div>
 <div class="grid" style="margin-top:10px"><div><div class="mute">Sudah dibayar</div><b>${rp(jml(sudah))}</b></div><div><div class="mute">Belum dibayar</div><b>${rp(jml(belum))}</b></div></div></div>
 <div class="card">${pie([{x:'Sudah bayar',n:sudah.length,col:'#16a34a',t:sudah.length+' kali'},{x:'Belum bayar',n:belum.length,col:'#f59e0b',t:belum.length+' kali'}])}</div>
 <div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap">${cells.join('')}</div><div class="mute" style="margin-top:8px">Hijau: lunas. Bergaris oranye: sebagian hari. Kuning: belum bayar. Abu-abu: libur atau tanpa iuran.</div></div>
