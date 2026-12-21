@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kas OSIS SMKN 1 Bulakamba</title>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f2f4f9;--card:#fff;--ink:#172033;--mute:#5c667a;--line:#dde2ee;--acc:#2b4acb;--on:#fff;--ok:#16794f;--okbg:#e2f4ea;--warn:#8a5a00;--warnbg:#fdf0d2;--bad:#b3261e;color-scheme:light}
@@ -44,6 +44,12 @@ nav button b{display:block;font-size:18px;line-height:1.2}nav button.on{color:va
 .sq.part{background:var(--okbg);color:var(--warn);border:2px solid var(--warn)}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal b{font-size:12px;padding:4px 0}.cal button,.cal span{min-height:46px}.cal button{border-radius:8px;border:1px solid transparent;background:transparent;font-size:14px;cursor:pointer}.cal button.on{background:var(--okbg);color:var(--ok);border-color:var(--ok);font-weight:800}.cal button.lib{background:var(--bg);color:var(--mute);border:1px dashed var(--mute);text-decoration:line-through}.cal button.off{color:var(--mute);opacity:.45;cursor:default}.cal small{display:block;font-size:9px;line-height:1}
 button.sq{border:1px solid transparent;cursor:pointer}
+/* kerangka aplikasi: hanya isi halaman yang bergulir, menu bawah diam */
+html,body{height:100%;overflow:hidden}
+#app{max-width:none;margin:0;padding:0;height:100vh;height:var(--app-h,100dvh);display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 24px}
+.wrap{max-width:560px;margin:0 auto}
+nav{position:static;flex:none;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -198,10 +204,10 @@ function admV0(){return `<div class="card"><b>Tambah akun</b><label class="lbl" 
 <div style="height:10px"></div><button class="btn full" onclick="addUser()">Buat akun</button></div>
 <h2>Akun pengguna</h2><div class="card">${S.users.map(u=>`<div class="tg"><span><b>${E(u.nama)}</b><div class="mute">${E(u.username)}, ${u.peran==='pembina'?'Pembina':ROLE[u.unit]}${u.aktif?'':', nonaktif'}</div></span>
 <span class="row"><button class="btn sec" onclick="resetPw('${E(u.username)}')">Reset</button>${u.peran==='pembina'?'':`<button class="btn sec" onclick="S.modal='${E(u.username)}';render()">Hapus</button>`}${u.peran==='pembina'?'':`<input type="checkbox" ${u.aktif?'checked':''} onchange="aktifUser('${E(u.username)}',this.checked)" aria-label="Akun ${E(u.username)} aktif">`}</span></div>`).join('')}</div>`}
-function render(){const A=$('#app'),y=window.scrollY;if(!S.me){A.innerHTML=loginV();return}
+function render(){const A=$('#app'),sc=$('.scroll'),y=sc?sc.scrollTop:0;if(!S.me){A.innerHTML='<div class="scroll"><div class="wrap">'+loginV()+'</div></div>';return}
  const V={org:orgV,pin:pinV,rek:rekV,dash:dashV,kas:kasV,agt:agtV,out:outV,in:inV,set:setV,adm:admV}[S.tab];
- A.innerHTML=head()+(S.msg?`<div class="notice" role="status">${E(S.msg)}</div>`:'')+(S.busy||!S.U?'<div class="mute">Memuat…</div>':V())+nav()+modalV();
- window.scrollTo(0,S.top?0:y);S.top=false;if(S.modal&&$('#mp'))$('#mp').focus()}
+ A.innerHTML='<div class="scroll"><div class="wrap">'+head()+(S.msg?`<div class="notice" role="status">${E(S.msg)}</div>`:'')+(S.busy||!S.U?'<div class="mute">Memuat…</div>':V())+'</div></div>'+nav()+modalV();
+ const n=$('.scroll');if(n)n.scrollTop=S.top?0:y;S.top=false;if(S.modal&&$('#mp'))$('#mp').focus()}
 
 /* ===== Tahap 2 ===== */
 const fmtT=s=>new Date(s).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -474,6 +480,8 @@ function orgV(){const a=S.ang.find(x=>x.id===S.ind),back='<button class="btn sec
 <div class="card"><div style="display:flex;gap:6px;flex-wrap:wrap">${cells.join('')}</div><div class="mute" style="margin-top:8px">Hijau: lunas. Bergaris oranye: sebagian hari. Kuning: belum bayar. Abu-abu: libur atau tanpa iuran.</div></div>
 <div class="seg" style="display:flex;margin-bottom:10px">${[['belum','Belum dibayar',belum],['sudah','Sudah dibayar',sudah]].map(t=>`<button style="flex:1" class="${(S.orgF||'belum')===t[0]?'on':''}" onclick="S.orgF='${t[0]}';render()">${t[1]} (${t[2].length})</button>`).join('')}</div>
 <div class="card">${f.length?f.map(y=>`<div class="tg"><span><b>Minggu ${y.w}</b><div class="mute">${hd(y.w,y.x)}</div></span><b>${rp(y.n)}</b></div>`).join(''):`<div class="mute">${S.orgF==='sudah'?'Belum ada pembayaran.':'Tidak ada yang tertunggak.'}</div>`}</div>`}
+const setH=()=>{try{document.documentElement.style.setProperty('--app-h',window.innerHeight+'px')}catch(e){}};
+setH();try{window.addEventListener('resize',setH)}catch(e){}
 boot();
 </script>
 </body>
