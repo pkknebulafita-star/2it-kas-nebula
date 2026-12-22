@@ -67,7 +67,7 @@ const pi=s=>{const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date());
 const fd=s=>{const d=pi(s);return d.getDate()+' '+BL[d.getMonth()]+' '+d.getFullYear()};
-const S={me:null,unit:null,U:null,units:[],ang:[],iur:[],pay:{},lib:[],out:[],inn:[],urls:{},users:[],tab:'dash',w:1,msg:'',busy:false,top:true,foto:null,th:'auto',cfg:{backup_hari:7},log:[],ind:0,pin:[],cic:[],edit:null,pbOpen:null,modal:null,r1:null,r2:null};
+const S={me:null,unit:null,U:null,units:[],ang:[],iur:[],pay:{},lib:[],out:[],inn:[],urls:{},users:[],tab:'dash',w:1,msg:'',busy:false,top:true,foto:null,th:'auto',cfg:{backup_hari:7},log:[],ind:0,pin:[],cic:[],edit:null,pbOpen:null,modal:null,bahaya:null,r1:null,r2:null};
 const ro=()=>S.me&&S.me.peran==='pembina',isU=()=>S.U&&S.U.tipe==='usaha';
 const list=w=>S.ang.filter(a=>elig(a,w));
 const sum=(r,f)=>r.reduce((x,y)=>x+f(y),0);
@@ -105,7 +105,7 @@ async function doLogin(){const un=$('#un').value.trim().toLowerCase(),pw=$('#pw'
  if(error){$('#lb').disabled=false;$('#lerr').textContent='Username atau password salah.';return}
  S.msg='';await enter()}
 async function logout(){await sb.auth.signOut();S.me=null;S.msg='';render()}
-function go(t){S.tab=t;S.msg='';S.top=true;S.foto=null;S.edit=null;S.pbOpen=null;S.pick=false;if(t==='adm'){render();loadUsers();loadLog()}else render()}
+function go(t){S.bahaya=null;S.tab=t;S.msg='';S.top=true;S.foto=null;S.edit=null;S.pbOpen=null;S.pick=false;if(t==='adm'){render();loadUsers();loadLog()}else render()}
 async function setUnit(u){S.unit=u;S.pick=false;if(S.tab==='org')S.tab='rek';if(['kas','agt'].includes(S.tab)&&u==='MKT')S.tab='dash';if((S.tab==='in'||S.tab==='pin')&&u!=='MKT')S.tab='dash';S.top=true;await load()}
 const setW=d=>{S.w=Math.max(1,S.w+d);render()};
 
@@ -206,8 +206,8 @@ function admV0(){return `<div class="card"><b>Tambah akun</b><label class="lbl" 
 <span class="row"><button class="btn sec" onclick="resetPw('${E(u.username)}')">Reset</button>${u.peran==='pembina'?'':`<button class="btn sec" onclick="S.modal='${E(u.username)}';render()">Hapus</button>`}${u.peran==='pembina'?'':`<input type="checkbox" ${u.aktif?'checked':''} onchange="aktifUser('${E(u.username)}',this.checked)" aria-label="Akun ${E(u.username)} aktif">`}</span></div>`).join('')}</div>`}
 function render(){const A=$('#app'),sc=$('.scroll'),y=sc?sc.scrollTop:0;if(!S.me){A.innerHTML='<div class="scroll"><div class="wrap">'+loginV()+'</div></div>';return}
  const V={org:orgV,pin:pinV,rek:rekV,dash:dashV,kas:kasV,agt:agtV,out:outV,in:inV,set:setV,adm:admV}[S.tab];
- A.innerHTML='<div class="scroll"><div class="wrap">'+head()+(S.msg?`<div class="notice" role="status">${E(S.msg)}</div>`:'')+(S.busy||!S.U?'<div class="mute">Memuat…</div>':V())+'</div></div>'+nav()+modalV();
- const n=$('.scroll');if(n)n.scrollTop=S.top?0:y;S.top=false;if(S.modal&&$('#mp'))$('#mp').focus()}
+ A.innerHTML='<div class="scroll"><div class="wrap">'+head()+(S.msg?`<div class="notice" role="status">${E(S.msg)}</div>`:'')+(S.busy||!S.U?'<div class="mute">Memuat…</div>':V())+'</div></div>'+nav()+modalV()+bahayaV();
+ const n=$('.scroll');if(n)n.scrollTop=S.top?0:y;S.top=false;if(S.modal&&$('#mp'))$('#mp').focus();if(S.bahaya&&$('#mp2'))$('#mp2').focus()}
 
 /* ===== Tahap 2 ===== */
 const fmtT=s=>new Date(s).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -247,7 +247,7 @@ const AK={INSERT:'Tambah',UPDATE:'Ubah',DELETE:'Hapus'},TB={pembayaran:'pembayar
 const logTxt=l=>{if(l.tabel==='akun')return l.aksi;const d=(l.aksi==='UPDATE'&&l.detail&&l.detail.sesudah)||l.detail||{};
  const nm=d.nama||d.keperluan||d.keterangan||(d.minggu?'minggu '+d.minggu:'')||(d.berlaku_mulai_minggu?'mulai minggu '+d.berlaku_mulai_minggu:'')||'';
  return (AK[l.aksi]||l.aksi)+' '+(TB[l.tabel]||l.tabel)+(nm?': '+nm:'')+(d.nominal?', '+rp(d.nominal):'')};
-function admV(){return admV0()+`<h2>Kunci periode</h2>${S.units.map(u=>`<div class="card"><div class="row"><b>${UN[u.kode]}</b><span class="chip ${u.kunci_sampai?'':'b'}">${u.kunci_sampai?'terkunci':'terbuka'}</span></div>
+function admV(){return admV0()+hapusDataV()+`<h2>Kunci periode</h2>${S.units.map(u=>`<div class="card"><div class="row"><b>${UN[u.kode]}</b><span class="chip ${u.kunci_sampai?'':'b'}">${u.kunci_sampai?'terkunci':'terbuka'}</span></div>
 <div class="mute">${u.kunci_sampai?'Data sampai '+fd(u.kunci_sampai)+' tidak bisa diubah':'Belum ada tanggal dikunci'}</div>
 <div class="row" style="margin-top:8px"><input type="date" id="kn_${u.kode}" value="${u.kunci_sampai||''}" aria-label="Kunci ${UN[u.kode]} sampai tanggal"><button class="btn" onclick="setKunci('${u.kode}')">Kunci</button>${u.kunci_sampai?`<button class="btn sec" onclick="setKunci('${u.kode}',true)">Buka</button>`:''}</div></div>`).join('')}
 <h2>Cadangan semua unit</h2><div class="card">${S.units.map(u=>`<div class="row mute"><span>${UN[u.kode]}</span><span>${u.cadangan_terakhir?fmtT(u.cadangan_terakhir):'belum pernah'}</span></div>`).join('')}
@@ -482,6 +482,27 @@ function orgV(){const a=S.ang.find(x=>x.id===S.ind),back='<button class="btn sec
 <div class="card">${f.length?f.map(y=>`<div class="tg"><span><b>Minggu ${y.w}</b><div class="mute">${hd(y.w,y.x)}</div></span><b>${rp(y.n)}</b></div>`).join(''):`<div class="mute">${S.orgF==='sudah'?'Belum ada pembayaran.':'Tidak ada yang tertunggak.'}</div>`}</div>`}
 const setH=()=>{try{document.documentElement.style.setProperty('--app-h',window.innerHeight+'px')}catch(e){}};
 setH();try{window.addEventListener('resize',setH)}catch(e){}
+
+/* ===== Tahap 8: pembina menghapus / mereset data ===== */
+function hapusDataV(){const k=S.unit,head='<h2>Reset dan hapus data</h2>';
+ if(k==='MKT')return head+'<div class="card mute">Marketing tidak memiliki daftar anggota atau jadwal iuran. Pilih X atau XI di bagian atas.</div>';
+ if(S.busy||!S.U)return '';
+ const hs=hariAll(),btn=(t,fn)=>`<button class="btn sec" style="color:var(--bad)" onclick="${fn}">${t}</button>`;
+ return head+`<div class="notice">Data yang dihapus tidak bisa dikembalikan. Unduh cadangan dulu. Unit yang dipilih: ${UN[k]} (ganti di bagian atas).</div>
+<div class="card"><b>Anggota ${UN[k]}</b>${S.ang.length?`<div class="row" style="margin-top:8px"><select id="ha" aria-label="Pilih anggota yang dihapus">${S.ang.map(a=>`<option value="${a.id}">${E(a.nama)}</option>`).join('')}</select>${btn('Hapus',"mintaHapus('anggota',+$('#ha').value)")}</div><div style="margin-top:8px">${btn('Hapus semua anggota',"mintaHapus('semua_anggota')")}</div>`:'<div class="mute">Belum ada anggota.</div>'}</div>
+<div class="card"><b>Hari pengumpulan dan nominal ${UN[k]}</b>${hs.length?hs.map(x=>`<div class="tg"><span>${HR[x]}<div class="mute">${nom(x,curW())?rp(nom(x,curW())):'tidak dikumpulkan lagi'}</div></span>${btn('Hapus',`mintaHapus('hari',${x})`)}</div>`).join('')+`<div style="margin-top:8px">${btn('Reset semua hari dan nominal',"mintaHapus('semua_hari')")}</div>`:'<div class="mute">Belum ada hari pengumpulan.</div>'}</div>`}
+function mintaHapus(jenis,target){const u=UN[S.unit],a=S.ang.find(x=>x.id===target);
+ const c={anggota:[`Hapus anggota ${a?a.nama:''} (${u})`,'Nama dan seluruh riwayat pembayarannya akan dihapus. Saldo kas ikut berkurang sebesar pembayaran itu.'],
+  semua_anggota:[`Hapus semua anggota ${u}`,'Semua nama dan seluruh catatan pembayaran iuran unit ini akan dihapus.'],
+  hari:[`Hapus hari ${HR[target]} (${u})`,'Nominal hari ini beserta semua pembayaran pada hari ini akan dihapus. Saldo kas ikut berkurang.'],
+  semua_hari:[`Reset semua hari dan nominal ${u}`,'Semua hari, nominal, dan seluruh catatan pembayaran iuran unit ini akan dihapus. Daftar anggota tetap ada.']}[jenis];
+ S.bahaya={jenis,target:target===undefined?null:target,unit:S.unit,judul:c[0],teks:c[1]};render()}
+const bahayaV=()=>S.bahaya?`<div class="lb" role="dialog" aria-modal="true" aria-label="Konfirmasi hapus data"><div class="card" style="width:100%;max-width:360px;margin:0;max-height:100%;overflow-y:auto"><b>${E(S.bahaya.judul)}?</b><p class="mute">${E(S.bahaya.teks)} Tindakan ini tidak bisa dibatalkan.</p>
+<label class="lbl" for="mp2">Password pembina</label><div style="position:relative"><input type="password" id="mp2" autocomplete="current-password" style="padding-right:84px" onkeydown="if(event.key==='Enter')jalankanHapus()"><button type="button" class="btn sec" style="position:absolute;right:4px;top:4px;min-height:36px;padding:4px 12px;font-size:13px" onclick="lihat('mp2')" aria-label="Lihat password sebentar">Lihat</button></div>
+<div class="err" id="er2"></div><div class="grid" style="margin-top:10px"><button class="btn sec" onclick="S.bahaya=null;render()">Batal</button><button class="btn" id="hb" onclick="jalankanHapus()" style="background:var(--bad);color:#fff">Hapus</button></div></div></div>`:'';
+async function jalankanHapus(){const pw=$('#mp2').value,d=S.bahaya;if(!pw){$('#er2').textContent='Masukkan password Anda.';return}$('#hb').disabled=true;
+ try{await call({aksi:'data',jenis:d.jenis,unit:d.unit,target:d.target,label:d.judul,konfirmasi:pw});S.bahaya=null;S.msg=d.judul+': selesai.';await load(true);loadLog()}
+ catch(e){$('#hb').disabled=false;$('#er2').textContent=e.message}}
 boot();
 </script>
 </body>
